@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Bastion · Firewall console</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main class="login" id="login">
+      <div class="login-art">
+        <div class="brand">
+          <i class="mark" aria-hidden="true"></i> Bastion</div>
+        <div class="rings" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+          <b></b>
+        </div>
+        <div class="login-caption">
+          <span class="eyebrow">FIREWALL CONSOLE</span>
+          <h1>Traffic control.</h1>
+        </div>
+      </div>
+      <form id="login-form">
+        <span class="eyebrow">OPERATOR ACCESS</span>
+        <h2>Sign in to Bastion</h2>
+        <p>Enter the operator token for this gateway.</p>
+        <label for="secret">Operator token</label>
+        <input id="secret" type="password" autocomplete="current-password" required spellcheck="false">
+        <button class="primary" type="submit">Open console <span aria-hidden="true">→</span>
+        </button>
+        <p id="login-error" role="alert"></p>
+      </form>
+    </main>
+    <div id="shell" hidden>
+      <aside class="rail">
+        <div class="brand">
+          <i class="mark" aria-hidden="true"></i> Bastion</div>
+        <div class="rail-sub">WEB APPLICATION FIREWALL</div>
+        <div class="nav-label">WORKSPACE</div>
+        <nav aria-label="Workspace">
+          <button data-page="overview">
+            <span class="nav-icon" aria-hidden="true">▦</span>Overview</button>
+          <button data-page="events">
+            <span class="nav-icon" aria-hidden="true">≡</span>Event log</button>
+          <button data-page="policy">
+            <span class="nav-icon" aria-hidden="true">☷</span>Policy editor</button>
+          <button data-page="history">
+            <span class="nav-icon" aria-hidden="true">◴</span>Revision history</button>
+        </nav>
+        <div class="rail-foot">
+          <span class="light"></span> Bastion gateway <small>v1.0.0</small>
+        </div>
+      </aside>
+      <div class="work">
+        <header>
+          <div>
+            <span class="crumb">Workspace</span>
+            <span class="slash">/</span>
+            <strong id="crumb">Overview</strong>
+          </div>
+          <button id="signout" class="plain">Sign out ↗</button>
+        </header>
+        <main id="content">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow" id="environment">GATEWAY OPERATIONS</div>
+              <h1 id="heading">Traffic overview</h1>
+              <p id="subtitle">Requests and decisions across your gateway.</p>
+            </div>
+            <div id="toolbar"></div>
+          </div>
+          <div id="notice" role="status"></div>
+          <section id="view" aria-label="Console content"></section>
+        </main>
+      </div>
+    </div>
+    <dialog id="detail">
+      <div class="dialog-head">
+        <h2 id="dialog-title">Request details</h2>
+        <button id="dialog-close" class="plain" aria-label="Close dialog">✕</button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+  </body>
+</html>
