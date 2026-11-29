@@ -1,0 +1,4 @@
+services:
+  crs:
+    volumes:
+      - ./tests/crs-canary.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
