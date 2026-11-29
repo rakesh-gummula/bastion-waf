@@ -1,0 +1,21 @@
+{
+  "mode": "block",
+  "threshold": 5,
+  "methods": [
+    "GET",
+    "HEAD",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS"
+  ],
+  "bodyLimit": 131072,
+  "ratePerMinute": 240,
+  "burst": 60,
+  "allowNetworks": [],
+  "denyNetworks": [],
+  "disabledRules": [],
+  "exclusions": [],
+  "customRules": []
+}
