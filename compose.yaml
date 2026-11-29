@@ -1,0 +1,70 @@
+name: bastion-waf
+services:
+  gateway:
+    build: .
+    image: bastion-waf:local
+    init: true
+    depends_on:
+      crs:
+        condition: service_started
+    environment:
+      BIND: 0.0.0.0
+      ADMIN_BIND: 0.0.0.0
+      UPSTREAM: http://crs:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - state:/var/lib/bastion
+    networks: [inspection]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9090/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+  crs:
+    image: ${CRS_IMAGE:-owasp/modsecurity-crs:4.25.2-nginx-202611280911-lts}
+    depends_on: [origin]
+    environment:
+      PORT: "8080"
+      BACKEND: ${APP_ORIGIN:-http://origin:9000}
+      SERVER_NAME: crs
+      MODSEC_RULE_ENGINE: ${CRS_MODE:-On}
+      BLOCKING_PARANOIA: ${CRS_PARANOIA:-1}
+      ANOMALY_INBOUND: "5"
+      ANOMALY_OUTBOUND: "4"
+      MODSEC_REQ_BODY_ACCESS: "On"
+      MODSEC_RESP_BODY_ACCESS: "On"
+      MODSEC_RESP_BODY_MIMETYPE: "text/plain text/html application/json"
+      MODSEC_REQ_BODY_LIMIT: "1048576"
+      MODSEC_REQ_BODY_NOFILES_LIMIT: "1048576"
+      MODSEC_RESP_BODY_LIMIT_ACTION: "Reject"
+      ALLOWED_METHODS: "GET HEAD POST PUT PATCH DELETE OPTIONS"
+      ALLOWED_REQUEST_CONTENT_TYPE: "|application/json| |application/x-www-form-urlencoded| |text/plain|"
+      ACCESSLOG: /dev/null
+      MODSEC_AUDIT_ENGINE: RelevantOnly
+      MODSEC_AUDIT_LOG_PARTS: AHZ
+      PROXY_SSL: ${CRS_BACKEND_TLS:-off}
+      PROXY_SSL_VERIFY: "on"
+      PROXY_SSL_SERVER_NAME: "on"
+    networks: [inspection, application]
+    security_opt: [no-new-privileges:true]
+  origin:
+    image: bastion-waf:local
+    pull_policy: never
+    command: ["node","scripts/origin.js"]
+    environment:
+      ORIGIN_BIND: 0.0.0.0
+    networks: [application]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+networks:
+  inspection: {}
+  application:
+    internal: true
+volumes:
+  state: {}
